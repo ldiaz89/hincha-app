@@ -145,3 +145,6 @@ venv/
 env/
 db.sqlite3
 .DS_Store
+
+# Secrets
+backend/config/serviceAccountKey_dev.json
