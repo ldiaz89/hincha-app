@@ -10,8 +10,23 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            setUser(user);
+        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+            if (firebaseUser) {
+                try {
+                    const idToken = await firebaseUser.getIdToken();
+                    // We assume api interceptor handles the token if user is set, 
+                    // but here user state might not be ready. 
+                    // Ideally api.interceptors.request uses auth.currentUser which is synchronous in Firebase SDK v9+ usually
+                    // but let's be safe and wait for the interceptor or just make the call.
+                    const response = await api.get('/users/me/');
+                    setUser({ ...firebaseUser, ...response.data.user });
+                } catch (error) {
+                    console.log("Error fetching profile on restore:", error);
+                    setUser(firebaseUser);
+                }
+            } else {
+                setUser(null);
+            }
             setLoading(false);
         });
         return unsubscribe;
@@ -25,6 +40,10 @@ export const AuthProvider = ({ children }) => {
             // Backend Sync
             const response = await api.get('/users/me/');
             console.log("Backend Profile Response:", response.data);
+
+            // Merge Firebase user with Backend user data
+            const mergedUser = { ...userCredential.user, ...response.data.user };
+            setUser(mergedUser);
 
             return userCredential;
         } catch (error) {

@@ -7,8 +7,9 @@ export default function HomeScreen() {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>Welcome Home!</Text>
+            <Text style={styles.title}>Welcome Home, {user?.first_name}!</Text>
             <Text style={styles.email}>Logged in as: {user?.email}</Text>
+            <Text style={styles.name}>{user?.first_name} {user?.last_name}</Text>
 
 
             <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
